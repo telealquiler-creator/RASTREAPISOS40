@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { Coins, LayoutGrid, LogOut, Play, ShoppingCart, UserCircle } from 'lucide-react';
+import { Coins, LayoutGrid, LogOut, Play, Search, ShoppingCart, UserCircle, X } from 'lucide-react';
 import { AppView, UserPlan, UserRole } from '../types';
 import { formatPremiumDaysLabel, formatPremiumRemainingLabel } from '../lib/billing';
 import { PROPERTY_GUIDES_CATALOG } from '../lib/propertyGuidesCatalog';
@@ -262,6 +262,7 @@ export function Header({
   const [menuOpen, setMenuOpen] = useState(false);
   const [inicioMenuOpen, setInicioMenuOpen] = useState(false);
   const [roleSwitchOpen, setRoleSwitchOpen] = useState(false);
+  const [accountMenuQuery, setAccountMenuQuery] = useState('');
   const [tickNow, setTickNow] = useState(() => Date.now());
   const dropdownRef = useRef<HTMLDivElement>(null);
   const inicioDropdownRef = useRef<HTMLDivElement>(null);
@@ -338,6 +339,12 @@ export function Header({
     };
   }, []);
 
+  useEffect(() => {
+    if (!menuOpen && accountMenuQuery) {
+      setAccountMenuQuery('');
+    }
+  }, [menuOpen, accountMenuQuery]);
+
   const handleSelect = (view: AppView) => {
     if (
       !isAuthenticated &&
@@ -378,6 +385,15 @@ export function Header({
   const activeSwitchOptForInicio = adminRoleSwitch
     ? ROLE_SWITCH_OPTIONS.find((opt) => opt.value === adminRoleSwitch.value) ?? null
     : null;
+  const isPremiumOrAdmin = Boolean(
+    activeSwitchOptForInicio
+      ? activeSwitchOptForInicio.isPremium ||
+          activeSwitchOptForInicio.roleLabel === 'Central'
+      : isAdmin || userInfo?.isPremium
+  );
+  const normalizedMenuQuery = accountMenuQuery.trim().toLowerCase();
+  const matchesMenuQuery = (label: string) =>
+    !normalizedMenuQuery || label.toLowerCase().includes(normalizedMenuQuery);
   const canSeeInicioInfoMenu =
     isAuthenticated &&
     (activeSwitchOptForInicio
@@ -833,7 +849,9 @@ export function Header({
                       setInicioMenuOpen((prev) => !prev);
                       setMenuOpen(false);
                     }}
-                    className={`group inline-flex items-center gap-1 rounded-lg px-2.5 py-1.5 whitespace-nowrap text-sm font-semibold transition-all ${
+                    className={`group rp-tactile-btn inline-flex items-center gap-1 rounded-lg px-2.5 py-1.5 whitespace-nowrap text-sm font-semibold ${
+                      isPremiumOrAdmin ? 'ring-1 ring-amber-400/50' : ''
+                    } ${
                       currentView === 'inicio' ||
                       currentView === 'que-es' ||
                       currentView === 'como-funciona' ||
@@ -864,12 +882,27 @@ export function Header({
                       role="menu"
                       aria-label="Secciones de Inicio y RastreaPisos"
                       data-testid="inicio-dropdown-menu"
-                      className="absolute left-0 z-50 mt-2.5 w-[min(92vw,340px)] overflow-hidden rounded-2xl border border-[#e2e8f0] bg-white shadow-xl"
+                      className={`rp-menu-spring-left absolute left-0 z-50 mt-2.5 w-[min(92vw,348px)] overflow-hidden rounded-2xl border bg-white shadow-2xl ${
+                        isPremiumOrAdmin ? 'border-amber-300/70' : 'border-[#e2e8f0]'
+                      }`}
                     >
-                      <div className="border-b border-[#eef2f6] bg-[#f8fafc] px-3.5 py-2">
+                      <div
+                        aria-hidden="true"
+                        className={
+                          isPremiumOrAdmin
+                            ? 'rp-gold-bar h-1 w-full'
+                            : 'rp-shimmer-bar h-1 w-full'
+                        }
+                      />
+                      <div className="flex items-center justify-between gap-2 border-b border-[#eef2f6] bg-[#f8fafc] px-3.5 py-2">
                         <p className="text-[10.5px] font-extrabold tracking-wide text-[#06143d] uppercase">
                           Inicio · RastreaPisos
                         </p>
+                        {isPremiumOrAdmin && (
+                          <span className="rp-premium-badge inline-flex items-center rounded bg-gradient-to-r from-amber-500 to-orange-500 px-1.5 py-0.5 text-[9.5px] font-extrabold tracking-wide text-white">
+                            {isAdmin && !activeSwitchOptForInicio ? 'ADMIN' : 'PREMIUM'}
+                          </span>
+                        )}
                       </div>
 
                       <div className="border-b border-[#eef2f6] bg-white px-2.5 pt-2.5 pb-2">
@@ -878,7 +911,7 @@ export function Header({
                           type="button"
                           data-testid="inicio-menu-inicio"
                           onClick={() => handleSelect('inicio')}
-                          className={`flex w-full items-center justify-between gap-2 rounded-xl border px-3 py-2 text-left text-xs font-extrabold transition-all ${
+                          className={`rp-menu-item flex w-full items-center justify-between gap-2 rounded-xl border px-3 py-2 text-left text-xs font-extrabold ${
                             currentView === 'inicio'
                               ? 'border-[#06143d] bg-[#06143d] text-white'
                               : 'border-[#ffd8d1] bg-[#fff5f3] text-[#06143d] hover:border-[#ff4d36] hover:bg-[#ff4d36] hover:text-white'
@@ -893,7 +926,7 @@ export function Header({
                       </div>
 
                       <div className="space-y-0.5 p-2.5">
-                        {inicioInfoItems.map((item) => {
+                        {inicioInfoItems.map((item, idx) => {
                           const isActive = currentView === item.view;
                           return (
                             <button
@@ -902,7 +935,8 @@ export function Header({
                               type="button"
                               data-testid={`inicio-menu-${item.view}`}
                               onClick={() => handleSelect(item.view)}
-                              className={`group flex w-full items-center justify-between gap-2 rounded-xl px-2 py-1.5 text-left transition-all ${
+                              style={{ ['--rp-i' as string]: idx }}
+                              className={`rp-row-stagger rp-menu-item group flex w-full items-center justify-between gap-2 rounded-xl px-2 py-1.5 text-left ${
                                 isActive
                                   ? 'bg-[#06143d] text-white'
                                   : 'text-[#06143d] hover:bg-[#f4f7fc]'
@@ -1073,7 +1107,9 @@ export function Header({
                     aria-expanded={menuOpen}
                     aria-haspopup="menu"
                     onClick={() => setMenuOpen((prev) => !prev)}
-                    className={`group flex items-center gap-1 whitespace-nowrap rounded-lg px-2 py-1.5 text-[13px] font-bold transition-all focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0f2342] sm:gap-1.5 sm:text-sm ${
+                    className={`group rp-tactile-btn flex items-center gap-1 whitespace-nowrap rounded-lg px-2 py-1.5 text-[13px] font-bold focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0f2342] sm:gap-1.5 sm:text-sm ${
+                      isPremiumOrAdmin ? 'ring-1 ring-amber-400/50' : ''
+                    } ${
                       menuOpen
                         ? 'bg-[#ff4d36] text-white'
                         : 'text-[#06143d] hover:bg-[#ff4d36] hover:text-white'
@@ -1138,17 +1174,50 @@ export function Header({
                     </span>
                   </button>
 
-                  {menuOpen && (
+                  {menuOpen && (() => {
+                    const filteredProfile = accountProfileItems.filter((item) =>
+                      matchesMenuQuery(item.label)
+                    );
+                    const filteredTools = accountToolsItems.filter((item) =>
+                      matchesMenuQuery(item.label)
+                    );
+                    const filteredUtility = utilityMenuItems.filter((item) =>
+                      matchesMenuQuery(item.label)
+                    );
+                    const showGuidesItem =
+                      Boolean(onOpenRentalGuides) && matchesMenuQuery('Guías Premium');
+                    const filteredSupport = accountSupportItems.filter((item) =>
+                      matchesMenuQuery(item.label)
+                    );
+                    const filteredLists = isPartnerRestrictedRole
+                      ? []
+                      : listMenuItems.filter((item) => matchesMenuQuery(item.label));
+                    const totalMatched =
+                      filteredProfile.length +
+                      filteredTools.length +
+                      filteredUtility.length +
+                      (showGuidesItem ? 1 : 0) +
+                      filteredSupport.length +
+                      filteredLists.length;
+
+                    return (
                     <div
                       role="menu"
                       aria-label="Opciones de Mi cuenta"
-                      className={`rp-menu-spring-in fixed top-[60px] right-2 left-2 z-50 mx-auto max-h-[calc(100vh-76px)] overflow-hidden overflow-y-auto rounded-2xl border border-[#e2e8f0] bg-white shadow-xl sm:right-4 sm:left-4 lg:left-auto lg:right-[max(1.25rem,calc((100vw-72rem)/2+1.25rem))] ${
+                      className={`rp-menu-spring-in fixed top-[60px] right-2 left-2 z-50 mx-auto max-h-[calc(100vh-76px)] overflow-hidden overflow-y-auto rounded-2xl border bg-white shadow-2xl sm:right-4 sm:left-4 lg:left-auto lg:right-[max(1.25rem,calc((100vw-72rem)/2+1.25rem))] ${
+                        isPremiumOrAdmin ? 'border-amber-300/70' : 'border-[#e2e8f0]'
+                      } ${
                         isPartnerRestrictedRole
                           ? 'max-w-[min(96vw,780px)] lg:w-[780px]'
                           : 'max-w-[min(96vw,1080px)] lg:w-[min(96vw,1060px)]'
                       }`}
                     >
-                      <div aria-hidden="true" className="rp-shimmer-bar sticky top-0 z-10 h-1 w-full" />
+                      <div
+                        aria-hidden="true"
+                        className={`sticky top-0 z-10 h-1 w-full ${
+                          isPremiumOrAdmin ? 'rp-gold-bar' : 'rp-shimmer-bar'
+                        }`}
+                      />
                       {userInfo && (() => {
                         const activeSwitchOption = adminRoleSwitch
                           ? ROLE_SWITCH_OPTIONS.find(
@@ -1169,11 +1238,33 @@ export function Header({
                           <div className="border-b border-[#eef2f6] bg-[#f8fafc] px-3 py-1.5 text-[10.5px] text-[#4f6278] sm:px-4 sm:py-2 sm:text-[11px]">
                             <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-0.5">
                               <p className="min-w-0 truncate text-[#06143d]">
-                                <span className="font-bold">USUARIO:</span>{' '}
-                                {userInfo.displayName}
+                                {(() => {
+                                  const first = (userInfo.displayName || '').trim().split(/\s+/)[0] || '';
+                                  const cleanFirst =
+                                    first && !first.includes('@')
+                                      ? first.charAt(0).toUpperCase() + first.slice(1)
+                                      : '';
+                                  return cleanFirst ? (
+                                    <>
+                                      <span className="font-extrabold text-[#ff5a1f]">
+                                        ¡Bienvenid@ {cleanFirst}!
+                                      </span>{' '}
+                                      <span className="text-[#64748b]">· {userInfo.displayName}</span>
+                                    </>
+                                  ) : (
+                                    <>
+                                      <span className="font-bold">USUARIO:</span>{' '}
+                                      {userInfo.displayName}
+                                    </>
+                                  );
+                                })()}
                               </p>
                               <span
-                                className={`inline-flex shrink-0 items-center gap-1 font-extrabold ${getRoleTextClass(
+                                className={`inline-flex shrink-0 items-center gap-1 rounded-md px-1.5 py-0.5 font-extrabold ${
+                                  headerIsPremium || headerRoleKey === 'Central'
+                                    ? 'rp-premium-badge bg-amber-50/90'
+                                    : ''
+                                } ${getRoleTextClass(
                                   headerRoleKey,
                                   headerIsPremium
                                 )}`}
@@ -1193,13 +1284,13 @@ export function Header({
                         );
                       })()}
 
-                      <div className="border-b border-[#eef2f6] bg-white px-2.5 pt-2 pb-1 sm:px-3">
+                      <div className="flex flex-wrap items-center gap-2 border-b border-[#eef2f6] bg-white px-2.5 pt-2 pb-2 sm:px-3">
                         <button
                           role="menuitem"
                           type="button"
                           data-testid="account-menu-mi-cuenta"
                           onClick={() => handleSelect('mi-cuenta')}
-                          className={`flex w-full items-center justify-between gap-2 rounded-xl border px-3 py-2 text-left text-xs font-extrabold transition-all sm:text-[13px] ${
+                          className={`rp-menu-item flex min-w-0 flex-1 items-center justify-between gap-2 rounded-xl border px-3 py-2 text-left text-xs font-extrabold sm:text-[13px] ${
                             currentView === 'mi-cuenta'
                               ? 'border-[#06143d] bg-[#06143d] text-white'
                               : 'border-[#bfdbfe] bg-[#eff6ff] text-[#06143d] hover:border-[#06143d] hover:bg-[#06143d] hover:text-white'
@@ -1211,8 +1302,48 @@ export function Header({
                           </span>
                           <span className="shrink-0 text-xs font-black">→</span>
                         </button>
+
+                        <div className="relative w-full sm:w-[260px]">
+                          <Search
+                            className="pointer-events-none absolute top-1/2 left-2.5 h-3.5 w-3.5 -translate-y-1/2 text-[#64748b]"
+                            aria-hidden="true"
+                          />
+                          <input
+                            type="text"
+                            value={accountMenuQuery}
+                            onChange={(e) => setAccountMenuQuery(e.target.value)}
+                            data-testid="account-menu-search"
+                            aria-label="Buscar sección en Mi cuenta"
+                            placeholder="Buscar sección… (contratos, facturas)"
+                            className="rp-auth-input h-9 w-full rounded-xl border border-[#d6dee8] bg-[#f8fafc] pl-8 pr-7 text-xs font-medium text-[#06143d] placeholder:text-[#94a3b8] focus:bg-white focus:outline-none"
+                          />
+                          {accountMenuQuery && (
+                            <button
+                              type="button"
+                              onClick={() => setAccountMenuQuery('')}
+                              aria-label="Limpiar búsqueda de menú"
+                              className="absolute top-1/2 right-1.5 flex h-6 w-6 -translate-y-1/2 items-center justify-center rounded-md text-[#64748b] hover:bg-[#e2e8f0] hover:text-[#06143d]"
+                            >
+                              <X className="h-3.5 w-3.5" />
+                            </button>
+                          )}
+                        </div>
                       </div>
 
+                      {totalMatched === 0 ? (
+                        <div className="px-4 py-8 text-center">
+                          <p className="text-sm font-bold text-[#06143d]">
+                            Sin secciones que coincidan con «{accountMenuQuery}»
+                          </p>
+                          <button
+                            type="button"
+                            onClick={() => setAccountMenuQuery('')}
+                            className="mt-2 rounded-lg border border-[#d6dee8] bg-white px-3 py-1.5 text-xs font-bold text-[#ff4d36] hover:border-[#ff4d36] hover:bg-[#fff5f3]"
+                          >
+                            Ver todas las secciones
+                          </button>
+                        </div>
+                      ) : (
                       <div
                         className={`p-2.5 sm:p-3 ${
                           isPartnerRestrictedRole
@@ -1221,13 +1352,16 @@ export function Header({
                         }`}
                       >
                         {/* Columna 1: Mi cuenta */}
-                        <div className="min-w-0 border-r border-[#eef2f6] pr-2 md:pr-2.5">
+                        <div
+                          style={{ ['--rp-col' as string]: 0 }}
+                          className="rp-col-stagger min-w-0 border-r border-[#eef2f6] pr-2 md:pr-2.5"
+                        >
                           <p className="flex items-center gap-1.5 px-1.5 pb-1.5 text-[9.5px] font-extrabold tracking-wide text-[#64748b] uppercase sm:px-2 sm:text-[10px]">
                             <UserCircle className="h-3 w-3 text-[#0073b7]" aria-hidden="true" />
                             <span>Mi cuenta</span>
                           </p>
                           <div className="space-y-0.5">
-                            {accountProfileItems.map((item) => (
+                            {filteredProfile.map((item) => (
                               <button
                                 key={item.view}
                                 role="menuitem"
@@ -1265,13 +1399,16 @@ export function Header({
                         </div>
 
                         {/* Columna 2: Gestión y herramientas */}
-                        <div className="min-w-0 md:border-r md:border-[#eef2f6] md:pr-2.5">
+                        <div
+                          style={{ ['--rp-col' as string]: 1 }}
+                          className="rp-col-stagger min-w-0 md:border-r md:border-[#eef2f6] md:pr-2.5"
+                        >
                           <p className="flex items-center gap-1.5 px-1.5 pb-1.5 text-[9.5px] font-extrabold tracking-wide text-[#64748b] uppercase sm:px-2 sm:text-[10px]">
                             <AccountHubIcon name="wrench" className="h-3 w-3 text-[#b8860b]" />
                             <span>Gestión y herramientas</span>
                           </p>
                           <div className="space-y-0.5">
-                            {accountToolsItems.map((item) => (
+                            {filteredTools.map((item) => (
                               <button
                                 key={`${item.view}-${item.label}`}
                                 role="menuitem"
@@ -1310,7 +1447,8 @@ export function Header({
 
                         {/* Columna 3: Guías y ayuda */}
                         <div
-                          className={`min-w-0 ${
+                          style={{ ['--rp-col' as string]: 2 }}
+                          className={`rp-col-stagger min-w-0 ${
                             isPartnerRestrictedRole
                               ? 'sm:border-l sm:border-[#eef2f6] sm:pl-2.5'
                               : 'col-span-2 border-t border-[#eef2f6] pt-2 md:col-span-1 md:border-t-0 md:border-r md:border-[#eef2f6] md:pt-0 md:pr-2.5'
@@ -1327,7 +1465,7 @@ export function Header({
                                 : 'grid grid-cols-2 gap-x-2 gap-y-0.5 md:block md:space-y-0.5'
                             }
                           >
-                            {utilityMenuItems.map((item) => (
+                            {filteredUtility.map((item) => (
                               <button
                                 key={item.view}
                                 role="menuitem"
@@ -1362,7 +1500,7 @@ export function Header({
                                 )}
                               </button>
                             ))}
-                            {onOpenRentalGuides && (
+                            {showGuidesItem && onOpenRentalGuides && (
                               <button
                                 role="menuitem"
                                 type="button"
@@ -1395,7 +1533,7 @@ export function Header({
                                 </span>
                               </button>
                             )}
-                            {accountSupportItems.map((item) => (
+                            {filteredSupport.map((item) => (
                               <button
                                 key={item.view}
                                 role="menuitem"
@@ -1434,13 +1572,16 @@ export function Header({
 
                         {/* Columna 4: Mis listas */}
                         {!isPartnerRestrictedRole && (
-                          <div className="min-w-0 col-span-2 border-t border-[#eef2f6] pt-2 md:col-span-1 md:border-t-0 md:pt-0">
+                          <div
+                            style={{ ['--rp-col' as string]: 3 }}
+                            className="rp-col-stagger min-w-0 col-span-2 border-t border-[#eef2f6] pt-2 md:col-span-1 md:border-t-0 md:pt-0"
+                          >
                             <p className="flex items-center gap-1.5 px-1.5 pb-1.5 text-[9.5px] font-extrabold tracking-wide text-[#64748b] uppercase sm:px-2 sm:text-[10px]">
                               <AccountHubIcon name="heart" className="h-3 w-3 text-rose-500" />
                               <span>Mis listas</span>
                             </p>
                             <div className="grid grid-cols-2 gap-x-2 gap-y-0.5 md:block md:space-y-0.5">
-                              {listMenuItems.map((item) => (
+                              {filteredLists.map((item) => (
                                 <button
                                   key={item.view}
                                   role="menuitem"
@@ -1477,6 +1618,7 @@ export function Header({
                           </div>
                         )}
                       </div>
+                      )}
 
                       {!isPartnerRestrictedRole && (
                         <div className="flex items-center justify-end border-t border-[#eef2f6] bg-[#f8fafc] px-3 py-1.5 sm:py-2">
@@ -1487,14 +1629,15 @@ export function Header({
                               setMenuOpen(false);
                               onLogout();
                             }}
-                            className="rounded-lg px-2.5 py-1 text-[11.5px] font-bold text-[#64748b] transition-all hover:bg-[#06143d] hover:text-white sm:text-xs"
+                            className="rp-tactile-btn rounded-lg px-2.5 py-1 text-[11.5px] font-bold text-[#64748b] hover:bg-[#06143d] hover:text-white sm:text-xs"
                           >
                             Cerrar sesión
                           </button>
                         </div>
                       )}
                     </div>
-                  )}
+                    );
+                  })()}
                 </div>
 
                 <LanguageSwitcher />
@@ -1515,14 +1658,14 @@ export function Header({
                 <button
                   type="button"
                   onClick={() => onOpenAuth('login')}
-                  className="whitespace-nowrap text-sm font-bold text-[#06143d] hover:text-[#ff4d36]"
+                  className="rp-tactile-btn whitespace-nowrap rounded-lg px-2 py-1 text-sm font-bold text-[#06143d] hover:bg-[#fff4ee] hover:text-[#ff5a1f]"
                 >
                   Entrar
                 </button>
                 <button
                   type="button"
                   onClick={() => onOpenAuth('register')}
-                  className="rp-cta-shine hidden h-9 items-center rounded-lg bg-[#ff4d36] px-4 text-xs font-bold text-white hover:bg-[#e63e28] whitespace-nowrap sm:inline-flex"
+                  className="rp-cta-shine rp-tactile-btn hidden h-9 items-center rounded-lg bg-gradient-to-r from-[#ff4d36] to-[#ff7a00] px-4 text-xs font-extrabold text-white shadow-[0_6px_16px_-6px_rgba(255,90,31,0.65)] whitespace-nowrap sm:inline-flex"
                 >
                   Crear cuenta
                 </button>

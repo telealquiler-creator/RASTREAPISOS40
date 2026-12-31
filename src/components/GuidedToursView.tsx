@@ -118,6 +118,8 @@ const TOUR_ICON_META: Record<
   tramites: { Icon: Briefcase, iconBgClass: 'bg-[#0f2342] text-white' },
   estadisticas: { Icon: BarChart3, iconBgClass: 'bg-[#2563eb] text-white' },
   tickets: { Icon: Ticket, iconBgClass: 'bg-[#b45309] text-white' },
+  documentos: { Icon: FileText, iconBgClass: 'bg-[#ff5a1f] text-white' },
+  expedientes: { Icon: Briefcase, iconBgClass: 'bg-[#0b7a4b] text-white' },
 };
 
 type SelectedScope = 'all' | TourId;

@@ -9,6 +9,7 @@ import {
   Flame,
   History,
   Info,
+  Laugh,
   Lock,
   Plus,
   Printer,
@@ -18,6 +19,7 @@ import {
   Swords,
   Trash2,
   Trophy,
+  Users,
   XCircle,
 } from 'lucide-react';
 import {
@@ -55,6 +57,8 @@ import {
   sanitizeGameOptions,
 } from '../lib/queMeDira';
 import { downloadQueMeDiraXlsx, printQueMeDiraSheet } from '../lib/queMeDiraExport';
+import { pickJokeByMood } from '../lib/queMeDiraDuel';
+import { QueMeDiraDuelTab } from './QueMeDiraDuelTab';
 import { QueMeDiraOptionsPanel } from './QueMeDiraOptionsPanel';
 import { QueMeDiraHistoryTab } from './QueMeDiraHistoryTab';
 import { SectionHelpButton } from './SectionHelpButton';
@@ -66,6 +70,7 @@ interface QueMeDiraViewProps {
   rasSummary: RasPoolSummary;
   isAdmin: boolean;
   adminEmail: string;
+  userDisplayName?: string;
   defaultCategory?: QueMeDiraPropertyCategory;
   onSetEnabled: (enabled: boolean) => void;
   onSaveDefaultTemplate: (
@@ -97,6 +102,7 @@ export function QueMeDiraView({
   rasSummary,
   isAdmin,
   adminEmail,
+  userDisplayName = '',
   defaultCategory,
   onSetEnabled,
   onSaveDefaultTemplate,
@@ -110,8 +116,9 @@ export function QueMeDiraView({
   onOpenHelp,
 }: QueMeDiraViewProps) {
   const [activeTab, setActiveTab] = useState<
-    'plantilla' | 'apuestas' | 'historico' | 'opciones' | 'estadisticas' | 'admin'
+    'plantilla' | 'apuestas' | 'historico' | 'duelo' | 'opciones' | 'estadisticas' | 'admin'
   >('plantilla');
+  const [statsJokeIdx, setStatsJokeIdx] = useState(0);
   const [selectedPropertyCategory, setSelectedPropertyCategory] =
     useState<QueMeDiraPropertyCategory>(defaultCategory ?? 'vivienda');
   const [selectedSubType, setSelectedSubType] = useState<string>('');
@@ -519,6 +526,21 @@ export function QueMeDiraView({
         >
           <BookOpen className="h-3.5 w-3.5" aria-hidden="true" />
           <span>Opciones y Reglamento</span>
+        </button>
+        <button
+          role="tab"
+          type="button"
+          data-testid="qmd-tab-duelo"
+          aria-selected={activeTab === 'duelo'}
+          onClick={() => setActiveTab('duelo')}
+          className={`rp-tactile-btn inline-flex items-center gap-1.5 rounded-lg px-3.5 py-2 text-xs font-extrabold ${
+            activeTab === 'duelo'
+              ? 'bg-gradient-to-r from-[#ff4d36] to-[#ff7a00] text-white shadow-xs'
+              : 'border border-[#ffd8c7] bg-[#fff5f0] text-[#ff5a1f] hover:bg-[#ff5a1f] hover:text-white'
+          }`}
+        >
+          <Users className="h-3.5 w-3.5" aria-hidden="true" />
+          <span>2 Jugadores</span>
         </button>
         <button
           role="tab"
@@ -1499,9 +1521,68 @@ export function QueMeDiraView({
         </div>
       )}
 
+      {/* TAB: Duelo 2 Jugadores */}
+      {activeTab === 'duelo' && (
+        <QueMeDiraDuelTab
+          defaultPlayer1Name={
+            (userDisplayName || '').trim().split(/\s+/)[0]?.replace(/.*@.*/, '') || ''
+          }
+        />
+      )}
+
       {/* TAB: Estadísticas y Descargas (Excel + PDF) */}
       {activeTab === 'estadisticas' && (
         <div className="space-y-4">
+          {/* Playful Stats Joke & Banter Banner */}
+          <section
+            data-testid="qmd-stats-joke-card"
+            className="overflow-hidden rounded-2xl border border-[#ffd8c7] bg-white shadow-xs"
+          >
+            <div aria-hidden="true" className="rp-auth-energy-bar h-1 w-full" />
+            <div className="flex flex-wrap items-center justify-between gap-3 bg-gradient-to-r from-[#fff8f4] via-white to-[#fffbeb] px-4 py-3.5">
+              <div className="flex min-w-0 flex-1 items-start gap-2.5">
+                <span className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-[#ff5a1f]/12 text-[#ff5a1f]">
+                  <Laugh className="h-4 w-4" aria-hidden="true" />
+                </span>
+                <div className="min-w-0">
+                  <p className="text-[10.5px] font-extrabold tracking-wide text-[#ff5a1f] uppercase">
+                    Humor inmobiliario en vivo
+                  </p>
+                  <p
+                    key={`stats-joke-${statsJokeIdx}`}
+                    className="rp-word-flip mt-0.5 text-xs font-semibold leading-relaxed text-[#06143d] sm:text-[13px]"
+                  >
+                    {pickJokeByMood(
+                      rankStreak.score >= 25
+                        ? 'win'
+                        : rankStreak.score < 0
+                        ? 'loss'
+                        : 'stats',
+                      statsJokeIdx
+                    ).text}
+                  </p>
+                </div>
+              </div>
+              <div className="flex shrink-0 items-center gap-2">
+                <button
+                  type="button"
+                  data-testid="qmd-next-joke-btn"
+                  onClick={() => setStatsJokeIdx((prev) => prev + 1)}
+                  className="rp-tactile-btn h-8 rounded-lg border border-[#ffd8c7] bg-white px-3 text-xs font-extrabold text-[#ff5a1f] hover:bg-[#ff5a1f] hover:text-white"
+                >
+                  Otro chiste
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setActiveTab('duelo')}
+                  className="rp-tactile-btn h-8 rounded-lg bg-[#06143d] px-3 text-xs font-extrabold text-white hover:bg-[#ff5a1f]"
+                >
+                  Retar 2 Jugadores
+                </button>
+              </div>
+            </div>
+          </section>
+
           {/* Download cards */}
           <section className="rounded-xl border border-[#dce3ec] bg-white p-4 sm:p-5">
             <div className="flex flex-wrap items-center justify-between gap-3">

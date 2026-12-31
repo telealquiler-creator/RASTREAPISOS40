@@ -1,5 +1,16 @@
 import { FormEvent, useEffect, useRef, useState } from 'react';
-import { ArrowDown, ArrowLeft, Eye, EyeOff, Loader2, X } from 'lucide-react';
+import {
+  ArrowDown,
+  ArrowLeft,
+  BellRing,
+  Check,
+  Eye,
+  EyeOff,
+  FileSignature,
+  Handshake,
+  Loader2,
+  X,
+} from 'lucide-react';
 import { GoogleIcon } from './GoogleIcon';
 import { LegalDocumentId } from '../lib/legal';
 import { LegalDialog } from './LegalDialog';
@@ -141,10 +152,45 @@ export function AuthModal({
   };
 
   const isGoogleBusy = isBusy && openingGoogle;
+  const isEmailValid = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim());
+  const passwordScore =
+    password.length === 0
+      ? 0
+      : password.length < 6
+      ? 1
+      : password.length < 10
+      ? 2
+      : 3;
+
+  const renderPumWord = (text: string) => (
+    <span className="relative inline-block pl-1 pr-0.5">
+      <span aria-hidden="true" className="rp-pum-ring" />
+      <span
+        aria-hidden="true"
+        className="rp-auth-spark -top-1 left-2"
+        style={{ ['--tx' as string]: '-18px', ['--ty' as string]: '-16px' }}
+      />
+      <span
+        aria-hidden="true"
+        className="rp-auth-spark top-0 right-1 bg-[#fbbf24]"
+        style={{ ['--tx' as string]: '20px', ['--ty' as string]: '-14px' }}
+      />
+      <span
+        aria-hidden="true"
+        className="rp-auth-spark right-4 -bottom-1 bg-[#ff4d36]"
+        style={{ ['--tx' as string]: '14px', ['--ty' as string]: '12px' }}
+      />
+      <span className="rp-pum-word">{text}</span>
+      <span
+        aria-hidden="true"
+        className="rp-underline-draw absolute -bottom-1 left-0 h-[3px] w-full rounded-full bg-gradient-to-r from-[#ff4d36] via-[#ff7a00] to-[#fbbf24]"
+      />
+    </span>
+  );
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center bg-[#06143d]/45 p-3 backdrop-blur-[1px] sm:p-4"
+      className="rp-auth-backdrop fixed inset-0 z-50 flex items-center justify-center bg-[#06143d]/55 p-3 backdrop-blur-[4px] sm:p-4"
       role="dialog"
       aria-modal="true"
       aria-labelledby="auth-modal-heading"
@@ -152,37 +198,110 @@ export function AuthModal({
     >
       <div
         ref={modalCardRef}
-        className="relative max-h-[94vh] w-full max-w-[560px] overflow-y-auto scroll-smooth rounded-2xl border border-[#dce3ec] bg-white p-5 shadow-2xl sm:p-7"
+        className="rp-auth-pop relative max-h-[94vh] w-full max-w-[580px] overflow-x-hidden overflow-y-auto scroll-smooth rounded-2xl border border-[#ffd8c7] bg-white shadow-[0_32px_80px_-20px_rgba(6,20,61,0.45)]"
         onClick={(e) => e.stopPropagation()}
       >
-        {/* Top row: Official Logo + Close button */}
-        <div className="mb-3 flex items-center justify-between gap-4">
-          <img
-            src="/assets/aistudio/image_99db041c.png"
-            alt="RastreaPisos"
-            className="h-8 w-auto object-contain sm:h-9"
-          />
-          <button
-            type="button"
-            onClick={onClose}
-            aria-label="Cerrar"
-            className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-[#e2e8f0] bg-white text-[#0f2342] transition-colors hover:bg-[#f4f6f9]"
-          >
-            <X className="h-4 w-4 stroke-[2.5]" />
-          </button>
-        </div>
+        {/* Top animated energy ribbon */}
+        <div
+          aria-hidden="true"
+          className="rp-auth-energy-bar sticky top-0 z-20 h-1.5 w-full"
+        />
 
-        {mode === 'login' ? (
-          <div className="space-y-4">
+        {/* Soft ambient warm orange/blue depth orbs */}
+        <div
+          aria-hidden="true"
+          className="rp-auth-orb absolute -top-20 -right-16 h-52 w-52 rounded-full"
+          style={{
+            background:
+              'radial-gradient(circle, rgba(255,122,0,0.22) 0%, rgba(255,122,0,0) 70%)',
+          }}
+        />
+        <div
+          aria-hidden="true"
+          className="rp-auth-orb rp-auth-orb-alt absolute -bottom-24 -left-16 h-52 w-52 rounded-full"
+          style={{
+            background:
+              'radial-gradient(circle, rgba(28,126,214,0.18) 0%, rgba(28,126,214,0) 70%)',
+          }}
+        />
+
+        <div className="relative z-10 p-5 sm:p-7">
+          {/* Top row: Official Logo + Close button */}
+          <div className="mb-4 flex items-center justify-between gap-4">
+            <img
+              src="/assets/aistudio/image_99db041c.png"
+              alt="RastreaPisos"
+              className="h-8 w-auto object-contain sm:h-9"
+            />
+            <button
+              type="button"
+              onClick={onClose}
+              aria-label="Cerrar"
+              className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-[#e2e8f0] bg-white/90 text-[#0f2342] transition-all duration-200 hover:rotate-90 hover:border-[#ff5a1f] hover:bg-[#fff4ee] hover:text-[#ff5a1f] active:scale-90"
+            >
+              <X className="h-4 w-4 stroke-[2.5]" />
+            </button>
+          </div>
+
+          {/* Animated sliding mode switcher */}
+          <div
+            role="tablist"
+            aria-label="Cambiar entre entrar y crear cuenta"
+            className="relative mb-5 grid grid-cols-2 rounded-xl bg-[#f1f5f9] p-1"
+          >
+            <div
+              aria-hidden="true"
+              className={`pointer-events-none absolute top-1 bottom-1 left-1 w-[calc(50%-4px)] rounded-lg bg-gradient-to-r from-[#ff4d36] to-[#ff7a00] shadow-[0_6px_18px_-6px_rgba(255,77,54,0.65)] transition-transform duration-300 ease-[cubic-bezier(0.34,1.56,0.64,1)] ${
+                mode === 'register' ? 'translate-x-full' : 'translate-x-0'
+              }`}
+            />
+            <button
+              type="button"
+              role="tab"
+              data-testid="auth-tab-login"
+              aria-selected={mode === 'login'}
+              onClick={() => {
+                onClearError();
+                onModeChange('login');
+              }}
+              className={`relative z-10 h-9 rounded-lg text-xs font-extrabold transition-colors duration-200 sm:text-sm ${
+                mode === 'login'
+                  ? 'text-white'
+                  : 'text-[#475569] hover:text-[#06143d]'
+              }`}
+            >
+              Entrar
+            </button>
+            <button
+              type="button"
+              role="tab"
+              data-testid="auth-tab-register"
+              aria-selected={mode === 'register'}
+              onClick={() => {
+                onClearError();
+                onModeChange('register');
+              }}
+              className={`relative z-10 h-9 rounded-lg text-xs font-extrabold transition-colors duration-200 sm:text-sm ${
+                mode === 'register'
+                  ? 'text-white'
+                  : 'text-[#475569] hover:text-[#06143d]'
+              }`}
+            >
+              Crear cuenta
+            </button>
+          </div>
+
+          {mode === 'login' ? (
+            <div key="auth-login-pane" className="rp-auth-tab-pane space-y-4">
             {/* Heading + quick anchor jump to "Crear cuenta" */}
             <div>
               <h2
                 id="auth-modal-heading"
-                className="font-display text-xl font-extrabold tracking-tight text-[#06143d] sm:text-2xl"
+                className="font-display text-2xl font-extrabold tracking-tight text-[#06143d] sm:text-[28px]"
               >
-                Entra en RASTREA PISOS
+                Entra en {renderPumWord('RASTREA PISOS')}
               </h2>
-              <div className="mt-1 flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-[#64748b] sm:text-sm">
+              <div className="mt-2 flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-[#64748b] sm:text-sm">
                 <span>Correo y contraseña. Sin registro por WhatsApp.</span>
                 <span aria-hidden="true" className="hidden sm:inline">
                   ·
@@ -190,7 +309,7 @@ export function AuthModal({
                 <a
                   href="#crear-cuenta"
                   onClick={handleAnchorToCreate}
-                  className="inline-flex items-center gap-1 font-bold text-[#ff4d36] underline-offset-2 hover:underline"
+                  className="inline-flex items-center gap-1 font-bold text-[#ff5a1f] underline-offset-2 hover:underline"
                 >
                   <span>¿Primera vez? Ir a crear cuenta</span>
                   <ArrowDown className="h-3.5 w-3.5" />
@@ -208,15 +327,25 @@ export function AuthModal({
                   >
                     Tu correo preferido
                   </label>
-                  <input
-                    id="rp-login-email"
-                    type="email"
-                    required
-                    value={email}
-                    onChange={(e) => setEmail(e.target.value)}
-                    placeholder="tu@correo.com"
-                    className="h-10 w-full rounded-lg border border-[#d6dee8] bg-white px-3 text-sm text-[#0f2342] placeholder:text-[#9aa7b6] focus:border-[#06143d] focus:outline-none focus:ring-2 focus:ring-[#06143d]/10"
-                  />
+                  <div className="relative">
+                    <input
+                      id="rp-login-email"
+                      type="email"
+                      required
+                      value={email}
+                      onChange={(e) => setEmail(e.target.value)}
+                      placeholder="tu@correo.com"
+                      className="rp-auth-input h-10 w-full rounded-lg border border-[#d6dee8] bg-white pl-3 pr-9 text-sm text-[#0f2342] placeholder:text-[#9aa7b6] focus:outline-none"
+                    />
+                    {isEmailValid && (
+                      <span
+                        aria-hidden="true"
+                        className="rp-pop-check absolute top-1/2 right-2.5 flex h-5 w-5 -translate-y-1/2 items-center justify-center rounded-full bg-emerald-500 text-white"
+                      >
+                        <Check className="h-3 w-3 stroke-[3]" />
+                      </span>
+                    )}
+                  </div>
                 </div>
 
                 <div>
@@ -234,14 +363,14 @@ export function AuthModal({
                       value={password}
                       onChange={(e) => setPassword(e.target.value)}
                       placeholder="Tu contraseña"
-                      className="h-10 w-full rounded-lg border border-[#d6dee8] bg-white pl-3 pr-10 text-sm text-[#0f2342] placeholder:text-[#9aa7b6] focus:border-[#06143d] focus:outline-none focus:ring-2 focus:ring-[#06143d]/10"
+                      className="rp-auth-input h-10 w-full rounded-lg border border-[#d6dee8] bg-white pl-3 pr-10 text-sm text-[#0f2342] placeholder:text-[#9aa7b6] focus:outline-none"
                     />
                     <button
                       type="button"
                       onClick={() => setShowPassword((prev) => !prev)}
                       aria-label={showPassword ? 'Ocultar contraseña' : 'Ver contraseña'}
                       title={showPassword ? 'Ocultar contraseña' : 'Ver contraseña'}
-                      className="absolute inset-y-0 right-0 flex w-10 items-center justify-center text-[#64748b] transition-colors hover:text-[#06143d]"
+                      className="absolute inset-y-0 right-0 flex w-10 items-center justify-center text-[#64748b] transition-colors hover:text-[#ff5a1f]"
                     >
                       {showPassword ? (
                         <EyeOff className="h-4 w-4" aria-hidden="true" />
@@ -257,7 +386,7 @@ export function AuthModal({
                 <button
                   type="submit"
                   disabled={isBusy}
-                  className="h-10 rounded-lg bg-[#ff4d36] px-6 text-sm font-bold text-white transition-colors hover:bg-[#e63e28] disabled:opacity-60"
+                  className="rp-cta-shine rp-tactile-btn h-10 rounded-lg bg-gradient-to-r from-[#ff4d36] to-[#ff7a00] px-6 text-sm font-extrabold text-white shadow-[0_8px_20px_-8px_rgba(255,90,31,0.65)] disabled:opacity-60"
                 >
                   {isBusy && !openingGoogle ? 'Entrando...' : 'Iniciar sesión'}
                 </button>
@@ -319,7 +448,7 @@ export function AuthModal({
                   type="button"
                   onClick={() => void handleGoogleClick()}
                   disabled={isBusy}
-                  className="inline-flex h-10 shrink-0 items-center gap-2.5 whitespace-nowrap rounded-lg border border-[#cfd6df] bg-white px-4 text-sm font-semibold text-[#0f2342] shadow-xs transition-colors hover:bg-[#f8fafc] disabled:opacity-60"
+                  className="rp-tactile-btn inline-flex h-10 shrink-0 items-center gap-2.5 whitespace-nowrap rounded-lg border border-[#cfd6df] bg-white px-4 text-sm font-semibold text-[#0f2342] shadow-xs hover:border-[#06143d]/40 hover:bg-[#f8fafc] disabled:opacity-60"
                 >
                   {isGoogleBusy ? (
                     <Loader2 className="h-4 w-4 animate-spin text-[#0f2342]" />
@@ -412,12 +541,12 @@ export function AuthModal({
               ref={createSectionRef}
               className={`scroll-mt-4 rounded-xl border p-4 transition-all duration-200 ${
                 createHighlight
-                  ? 'border-[#ff4d36] bg-[#fff4f2] ring-2 ring-[#ff4d36]/40'
-                  : 'border-[#dce3ec] bg-[#f8fafc]'
+                  ? 'rp-create-highlight border-[#ff5a1f] bg-[#fff4ee] ring-2 ring-[#ff5a1f]/40'
+                  : 'border-[#ffe0d3] bg-gradient-to-br from-[#fff8f5] to-[#f8fafc]'
               }`}
             >
               <p className="font-display text-xl font-extrabold tracking-tight text-[#06143d] sm:text-2xl">
-                ¿No tienes cuenta? ¡Créala y entra!
+                ¿No tienes <span className="rp-orange-word">cuenta</span>? ¡Créala y entra!
               </p>
               <p className="mt-1 text-xs text-[#5c6f84]">
                 Crea tu usuario en menos de un minuto para guardar tus listas
@@ -430,14 +559,14 @@ export function AuthModal({
                   onClearError();
                   onModeChange('register');
                 }}
-                className="mt-3 h-10 rounded-lg border-2 border-[#06143d] bg-white px-5 text-sm font-bold text-[#06143d] transition-colors hover:bg-[#06143d] hover:text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#ff4d36]"
+                className="rp-tactile-btn mt-3 h-10 rounded-lg border-2 border-[#06143d] bg-white px-5 text-sm font-bold text-[#06143d] hover:border-[#ff5a1f] hover:bg-[#ff5a1f] hover:text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#ff4d36]"
               >
                 Crear una cuenta
               </button>
             </div>
           </div>
         ) : (
-          <div className="space-y-4">
+          <div key="auth-register-pane" className="rp-auth-tab-pane space-y-4">
             <div>
               <button
                 type="button"
@@ -445,20 +574,45 @@ export function AuthModal({
                   onClearError();
                   onModeChange('login');
                 }}
-                className="mb-1.5 inline-flex items-center gap-1 text-xs font-semibold text-[#5c6f84] hover:text-[#06143d]"
+                className="mb-1.5 inline-flex items-center gap-1 text-xs font-semibold text-[#5c6f84] transition-colors hover:text-[#ff5a1f]"
               >
                 <ArrowLeft className="h-3.5 w-3.5" />
                 <span>¿Ya tienes cuenta? Volver a entrar</span>
               </button>
               <h2
                 id="auth-modal-heading"
-                className="font-display text-xl font-extrabold tracking-tight text-[#06143d] sm:text-2xl"
+                className="font-display text-2xl font-extrabold tracking-tight text-[#06143d] sm:text-[30px]"
               >
-                Crea tu cuenta
+                Crea tu {renderPumWord('cuenta')}
               </h2>
-              <p className="mt-1 text-xs text-[#64748b] sm:text-sm">
+              <p className="mt-2 text-xs text-[#64748b] sm:text-sm">
                 Correo y contraseña. Sin registro por WhatsApp.
               </p>
+
+              {/* Staggered welcome perks */}
+              <div className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-1.5 border-t border-[#f1f5f9] pt-2.5 text-[11.5px] font-semibold text-[#334155]">
+                <span
+                  className="rp-auth-perk inline-flex items-center gap-1.5"
+                  style={{ ['--rp-i' as string]: 0 }}
+                >
+                  <BellRing className="h-3.5 w-3.5 text-[#ff5a1f]" aria-hidden="true" />
+                  <span>Alertas al instante</span>
+                </span>
+                <span
+                  className="rp-auth-perk inline-flex items-center gap-1.5"
+                  style={{ ['--rp-i' as string]: 1 }}
+                >
+                  <Handshake className="h-3.5 w-3.5 text-[#1c7ed6]" aria-hidden="true" />
+                  <span>Directo al propietario</span>
+                </span>
+                <span
+                  className="rp-auth-perk inline-flex items-center gap-1.5"
+                  style={{ ['--rp-i' as string]: 2 }}
+                >
+                  <FileSignature className="h-3.5 w-3.5 text-[#0b7a4b]" aria-hidden="true" />
+                  <span>Contratos 2026/27</span>
+                </span>
+              </div>
             </div>
 
             <form onSubmit={handleRegisterSubmit} className="space-y-3">
@@ -477,7 +631,7 @@ export function AuthModal({
                     value={name}
                     onChange={(e) => setName(e.target.value)}
                     placeholder="Tu nombre"
-                    className="h-10 w-full rounded-lg border border-[#d6dee8] bg-white px-3 text-sm text-[#0f2342] placeholder:text-[#9aa7b6] focus:border-[#06143d] focus:outline-none focus:ring-2 focus:ring-[#06143d]/10"
+                    className="rp-auth-input h-10 w-full rounded-lg border border-[#d6dee8] bg-white px-3 text-sm text-[#0f2342] placeholder:text-[#9aa7b6] focus:outline-none"
                   />
                 </div>
 
@@ -494,7 +648,7 @@ export function AuthModal({
                     value={phone}
                     onChange={(e) => setPhone(e.target.value)}
                     placeholder="600 000 000"
-                    className="h-10 w-full rounded-lg border border-[#d6dee8] bg-white px-3 text-sm text-[#0f2342] placeholder:text-[#9aa7b6] focus:border-[#06143d] focus:outline-none focus:ring-2 focus:ring-[#06143d]/10"
+                    className="rp-auth-input h-10 w-full rounded-lg border border-[#d6dee8] bg-white px-3 text-sm text-[#0f2342] placeholder:text-[#9aa7b6] focus:outline-none"
                   />
                 </div>
 
@@ -505,15 +659,25 @@ export function AuthModal({
                   >
                     Tu correo preferido
                   </label>
-                  <input
-                    id="rp-reg-email"
-                    type="email"
-                    required
-                    value={email}
-                    onChange={(e) => setEmail(e.target.value)}
-                    placeholder="tu@correo.com"
-                    className="h-10 w-full rounded-lg border border-[#d6dee8] bg-white px-3 text-sm text-[#0f2342] placeholder:text-[#9aa7b6] focus:border-[#06143d] focus:outline-none focus:ring-2 focus:ring-[#06143d]/10"
-                  />
+                  <div className="relative">
+                    <input
+                      id="rp-reg-email"
+                      type="email"
+                      required
+                      value={email}
+                      onChange={(e) => setEmail(e.target.value)}
+                      placeholder="tu@correo.com"
+                      className="rp-auth-input h-10 w-full rounded-lg border border-[#d6dee8] bg-white pl-3 pr-9 text-sm text-[#0f2342] placeholder:text-[#9aa7b6] focus:outline-none"
+                    />
+                    {isEmailValid && (
+                      <span
+                        aria-hidden="true"
+                        className="rp-pop-check absolute top-1/2 right-2.5 flex h-5 w-5 -translate-y-1/2 items-center justify-center rounded-full bg-emerald-500 text-white"
+                      >
+                        <Check className="h-3 w-3 stroke-[3]" />
+                      </span>
+                    )}
+                  </div>
                 </div>
 
                 <div>
@@ -532,14 +696,14 @@ export function AuthModal({
                       value={password}
                       onChange={(e) => setPassword(e.target.value)}
                       placeholder="Mínimo 6 caracteres"
-                      className="h-10 w-full rounded-lg border border-[#d6dee8] bg-white pl-3 pr-10 text-sm text-[#0f2342] placeholder:text-[#9aa7b6] focus:border-[#06143d] focus:outline-none focus:ring-2 focus:ring-[#06143d]/10"
+                      className="rp-auth-input h-10 w-full rounded-lg border border-[#d6dee8] bg-white pl-3 pr-10 text-sm text-[#0f2342] placeholder:text-[#9aa7b6] focus:outline-none"
                     />
                     <button
                       type="button"
                       onClick={() => setShowPassword((prev) => !prev)}
                       aria-label={showPassword ? 'Ocultar contraseña' : 'Ver contraseña'}
                       title={showPassword ? 'Ocultar contraseña' : 'Ver contraseña'}
-                      className="absolute inset-y-0 right-0 flex w-10 items-center justify-center text-[#64748b] transition-colors hover:text-[#06143d]"
+                      className="absolute inset-y-0 right-0 flex w-10 items-center justify-center text-[#64748b] transition-colors hover:text-[#ff5a1f]"
                     >
                       {showPassword ? (
                         <EyeOff className="h-4 w-4" aria-hidden="true" />
@@ -548,6 +712,36 @@ export function AuthModal({
                       )}
                     </button>
                   </div>
+                  {password.length > 0 && (
+                    <div className="mt-1.5 flex items-center gap-2">
+                      <div className="h-1 flex-1 overflow-hidden rounded-full bg-[#e2e8f0]">
+                        <div
+                          className={`h-full transition-all duration-300 ${
+                            passwordScore === 1
+                              ? 'w-1/3 bg-[#ff5a1f]'
+                              : passwordScore === 2
+                              ? 'w-2/3 bg-amber-500'
+                              : 'w-full bg-emerald-500'
+                          }`}
+                        />
+                      </div>
+                      <span
+                        className={`text-[10.5px] font-bold ${
+                          passwordScore === 1
+                            ? 'text-[#ff5a1f]'
+                            : passwordScore === 2
+                            ? 'text-amber-600'
+                            : 'text-emerald-600'
+                        }`}
+                      >
+                        {passwordScore === 1
+                          ? 'Corta'
+                          : passwordScore === 2
+                          ? 'Correcta'
+                          : 'Fuerte'}
+                      </span>
+                    </div>
+                  )}
                 </div>
               </div>
 
@@ -625,7 +819,7 @@ export function AuthModal({
                   <button
                     type="submit"
                     disabled={isBusy}
-                    className="h-10 rounded-lg bg-[#ff4d36] px-6 text-sm font-bold text-white transition-colors hover:bg-[#e63e28] disabled:opacity-60"
+                    className="rp-cta-shine rp-tactile-btn h-10 rounded-lg bg-gradient-to-r from-[#ff4d36] to-[#ff7a00] px-6 text-sm font-extrabold text-white shadow-[0_8px_20px_-8px_rgba(255,90,31,0.65)] disabled:opacity-60"
                   >
                     {isBusy && !openingGoogle
                       ? 'Creando...'
@@ -638,7 +832,7 @@ export function AuthModal({
                     type="button"
                     onClick={() => void handleGoogleClick()}
                     disabled={isBusy}
-                    className="inline-flex h-10 shrink-0 items-center gap-2.5 whitespace-nowrap rounded-lg border border-[#cfd6df] bg-white px-4 text-sm font-semibold text-[#0f2342] shadow-xs transition-colors hover:bg-[#f8fafc] disabled:opacity-60"
+                    className="rp-tactile-btn inline-flex h-10 shrink-0 items-center gap-2.5 whitespace-nowrap rounded-lg border border-[#cfd6df] bg-white px-4 text-sm font-semibold text-[#0f2342] shadow-xs hover:border-[#06143d]/40 hover:bg-[#f8fafc] disabled:opacity-60"
                   >
                     {isGoogleBusy ? (
                       <Loader2 className="h-4 w-4 animate-spin text-[#0f2342]" />
@@ -712,6 +906,7 @@ export function AuthModal({
           documentId={legalDialog}
           onClose={() => setLegalDialog(null)}
         />
+        </div>
       </div>
     </div>
   );

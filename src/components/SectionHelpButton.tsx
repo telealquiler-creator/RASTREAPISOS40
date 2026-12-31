@@ -31,6 +31,8 @@ const SECTION_TITLES: Record<TourId, string> = {
   tramites: 'Ayuda de Trámites inmobiliarios',
   estadisticas: 'Ayuda de Mis estadísticas',
   tickets: 'Ayuda de Soporte y tickets',
+  documentos: 'Ayuda de Contratos y Documentos',
+  expedientes: 'Ayuda de Expedientes y archivo documental',
 };
 
 export function SectionHelpButton({

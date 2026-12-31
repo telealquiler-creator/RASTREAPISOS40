@@ -226,17 +226,50 @@ body {
   .rp-card-cascade,
   .rp-spotlight-layer,
   .rp-voice-wave,
-  .rp-hub-card::after {
+  .rp-hub-card::after,
+  .rp-showcase-kb,
+  .rp-showcase-progress,
+  .rp-word-flip,
+  .rp-underline-draw,
+  .rp-col-stagger,
+  .rp-menu-spring-left,
+  .rp-premium-badge::after,
+  .rp-ring-arc,
+  .rp-bar-grow-y,
+  .rp-bar-grow-x,
+  .rp-auth-backdrop,
+  .rp-auth-pop,
+  .rp-auth-energy-bar,
+  .rp-auth-orb,
+  .rp-pum-word,
+  .rp-pum-word::after,
+  .rp-pum-ring,
+  .rp-auth-perk,
+  .rp-auth-tab-pane,
+  .rp-auth-spark,
+  .rp-pop-check,
+  .rp-row-stagger,
+  .rp-gold-bar,
+  .rp-tactile-btn,
+  .rp-orange-word {
     animation: none !important;
     transition: none !important;
   }
   .rp-reveal,
-  .rp-card-cascade {
+  .rp-reveal-left,
+  .rp-reveal-right,
+  .rp-card-cascade,
+  .rp-col-stagger,
+  .rp-row-stagger,
+  .rp-auth-perk,
+  .rp-auth-tab-pane {
     opacity: 1 !important;
     transform: none !important;
     transition: none !important;
   }
-  .rp-lupa-halo {
+  .rp-lupa-halo,
+  .rp-auth-orb,
+  .rp-pum-ring {
     display: none !important;
   }
 }
@@ -990,3 +1023,469 @@ body {
 .rp-voice-wave {
   animation: rp-voice-pulse 1.3s ease-in-out infinite;
 }
+
+/* 10. Galerías cruzadas en bloques de Inicio (Ken Burns + barra progreso) */
+@keyframes rp-showcase-kb-in {
+  0% {
+    transform: scale(1.0) translate3d(0, 0, 0);
+  }
+  100% {
+    transform: scale(1.09) translate3d(-1.2%, -0.8%, 0);
+  }
+}
+
+.rp-showcase-kb {
+  animation: rp-showcase-kb-in 5200ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
+  will-change: transform;
+}
+
+@keyframes rp-showcase-fill {
+  from {
+    transform: scaleX(0);
+  }
+  to {
+    transform: scaleX(1);
+  }
+}
+
+.rp-showcase-progress {
+  transform-origin: left center;
+  animation: rp-showcase-fill 4200ms linear forwards;
+}
+
+/* 11. Estilo RastreaPisos clásico: palabra rotativa en color, anillos, barras, revelados direccionales y menús Premium */
+@keyframes rp-word-flip-in {
+  0% {
+    opacity: 0;
+    transform: perspective(600px) rotateX(72deg) translateY(12px);
+  }
+  65% {
+    opacity: 1;
+    transform: perspective(600px) rotateX(-8deg) translateY(-2px);
+  }
+  100% {
+    opacity: 1;
+    transform: perspective(600px) rotateX(0deg) translateY(0);
+  }
+}
+
+.rp-word-flip {
+  display: inline-block;
+  transform-origin: 50% 80%;
+  animation: rp-word-flip-in 520ms cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+@keyframes rp-underline-grow {
+  0% {
+    transform: scaleX(0);
+  }
+  100% {
+    transform: scaleX(1);
+  }
+}
+
+.rp-underline-draw {
+  transform-origin: left center;
+  animation: rp-underline-grow 600ms cubic-bezier(0.16, 1, 0.3, 1) 120ms both;
+}
+
+.rp-reveal-left {
+  opacity: 0;
+  transform: translate3d(-32px, 0, 0);
+  transition:
+    opacity 720ms cubic-bezier(0.16, 1, 0.3, 1),
+    transform 720ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.rp-reveal-right {
+  opacity: 0;
+  transform: translate3d(32px, 0, 0);
+  transition:
+    opacity 720ms cubic-bezier(0.16, 1, 0.3, 1),
+    transform 720ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.rp-reveal-left.rp-reveal-visible,
+.rp-reveal-right.rp-reveal-visible {
+  opacity: 1;
+  transform: translate3d(0, 0, 0);
+}
+
+.rp-ring-arc {
+  transition: stroke-dashoffset 1300ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.rp-bar-grow-y {
+  transform-origin: bottom center;
+  transition: transform 1100ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.rp-bar-grow-x {
+  transform-origin: left center;
+  transition: transform 1100ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+@keyframes rp-menu-spring-l {
+  0% {
+    opacity: 0;
+    transform: translate3d(-8px, -10px, 0) scale(0.95);
+  }
+  70% {
+    opacity: 1;
+    transform: translate3d(0, 2px, 0) scale(1.01);
+  }
+  100% {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+}
+
+.rp-menu-spring-left {
+  transform-origin: top left;
+  animation: rp-menu-spring-l 300ms cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+@keyframes rp-col-cascade {
+  0% {
+    opacity: 0;
+    transform: translate3d(0, 12px, 0);
+  }
+  100% {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+.rp-col-stagger {
+  animation: rp-col-cascade 360ms cubic-bezier(0.16, 1, 0.3, 1) both;
+  animation-delay: calc(var(--rp-col, 0) * 65ms);
+}
+
+.rp-row-stagger {
+  animation: rp-col-cascade 320ms cubic-bezier(0.16, 1, 0.3, 1) both;
+  animation-delay: calc(var(--rp-i, 0) * 38ms);
+}
+
+.rp-premium-badge {
+  position: relative;
+  overflow: hidden;
+}
+
+.rp-premium-badge::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    115deg,
+    transparent 20%,
+    rgba(255, 255, 255, 0.55) 50%,
+    transparent 80%
+  );
+  transform: translateX(-140%);
+  animation: rp-premium-glint 3.8s ease-in-out infinite;
+  pointer-events: none;
+}
+
+@keyframes rp-premium-glint {
+  0%,
+  55% {
+    transform: translateX(-140%);
+  }
+  100% {
+    transform: translateX(160%);
+  }
+}
+
+.rp-gold-bar {
+  background: linear-gradient(90deg, #b45309, #f59e0b, #fde047, #ff4d36, #b45309);
+  background-size: 260% 100%;
+  animation: rp-shimmer-slide 5.5s ease infinite;
+}
+
+/* 12. AuthModal "PUM" naranja + micro-detalles globales impactantes */
+@keyframes rp-backdrop-fade {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+.rp-auth-backdrop {
+  animation: rp-backdrop-fade 240ms cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+@keyframes rp-auth-spring-pop {
+  0% {
+    opacity: 0;
+    transform: translate3d(0, 28px, 0) scale(0.9);
+  }
+  58% {
+    opacity: 1;
+    transform: translate3d(0, -6px, 0) scale(1.02);
+  }
+  82% {
+    transform: translate3d(0, 2px, 0) scale(0.996);
+  }
+  100% {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+}
+
+.rp-auth-pop {
+  transform-origin: center center;
+  animation: rp-auth-spring-pop 460ms cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+@keyframes rp-auth-energy-flow {
+  0% {
+    background-position: 0% 50%;
+  }
+  50% {
+    background-position: 100% 50%;
+  }
+  100% {
+    background-position: 0% 50%;
+  }
+}
+
+.rp-auth-energy-bar {
+  background: linear-gradient(90deg, #ff4d36, #ff7a00, #fbbf24, #ff4d36, #1c7ed6, #ff4d36);
+  background-size: 280% 100%;
+  animation: rp-auth-energy-flow 4.2s linear infinite;
+}
+
+@keyframes rp-auth-orb-drift {
+  0%,
+  100% {
+    transform: translate3d(0, 0, 0) scale(1);
+    opacity: 0.55;
+  }
+  50% {
+    transform: translate3d(18px, -14px, 0) scale(1.16);
+    opacity: 0.85;
+  }
+}
+
+.rp-auth-orb {
+  animation: rp-auth-orb-drift 7.5s ease-in-out infinite;
+  pointer-events: none;
+}
+
+.rp-auth-orb-alt {
+  animation-duration: 9.2s;
+  animation-delay: -3.2s;
+}
+
+/* Palabra destacada en naranja con efecto "¡PUM!" + onda + subrayado animado */
+@keyframes rp-pum-slam {
+  0% {
+    opacity: 0;
+    transform: scale(0.45) rotate(-7deg) translateY(8px);
+    filter: brightness(1.3);
+  }
+  42% {
+    opacity: 1;
+    transform: scale(1.18) rotate(3deg) translateY(-3px);
+    filter: brightness(1.12);
+  }
+  65% {
+    transform: scale(0.94) rotate(-1.5deg) translateY(1px);
+  }
+  82% {
+    transform: scale(1.05) rotate(0.8deg) translateY(-1px);
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1) rotate(0deg) translateY(0);
+    filter: brightness(1);
+  }
+}
+
+@keyframes rp-pum-breathe {
+  0%,
+  100% {
+    transform: scale(1) translateY(0);
+  }
+  50% {
+    transform: scale(1.05) translateY(-1.5px);
+  }
+}
+
+.rp-pum-word {
+  position: relative;
+  display: inline-block;
+  color: #ff5a1f;
+  background-image: linear-gradient(120deg, #ff4d36 0%, #ff7a00 50%, #f59e0b 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+  transform-origin: center 70%;
+  animation:
+    rp-pum-slam 680ms cubic-bezier(0.22, 1, 0.36, 1) 120ms both,
+    rp-pum-breathe 3.4s ease-in-out 900ms infinite;
+}
+
+@keyframes rp-pum-ring-burst {
+  0% {
+    opacity: 0.75;
+    transform: translate(-50%, -50%) scale(0.5);
+  }
+  100% {
+    opacity: 0;
+    transform: translate(-50%, -50%) scale(1.65);
+  }
+}
+
+.rp-pum-ring {
+  position: absolute;
+  left: 50%;
+  top: 52%;
+  width: 118%;
+  height: 120%;
+  border-radius: 9999px;
+  border: 2.5px solid #ff7a00;
+  opacity: 0;
+  transform: translate(-50%, -50%) scale(1.65);
+  pointer-events: none;
+  animation: rp-pum-ring-burst 850ms cubic-bezier(0.16, 1, 0.3, 1) 240ms 1 both;
+}
+
+@keyframes rp-pum-spark-pop {
+  0% {
+    opacity: 0;
+    transform: translate(0, 0) scale(0);
+  }
+  35% {
+    opacity: 1;
+    transform: translate(var(--tx, 10px), var(--ty, -10px)) scale(1.15);
+  }
+  100% {
+    opacity: 0;
+    transform: translate(calc(var(--tx, 10px) * 1.65), calc(var(--ty, -10px) * 1.65)) scale(0.4);
+  }
+}
+
+.rp-auth-spark {
+  position: absolute;
+  width: 7px;
+  height: 7px;
+  border-radius: 9999px;
+  background: #ff7a00;
+  opacity: 0;
+  pointer-events: none;
+  animation: rp-pum-spark-pop 760ms cubic-bezier(0.16, 1, 0.3, 1) 260ms 1 both;
+}
+
+.rp-orange-word {
+  color: #ff5a1f;
+  background-image: linear-gradient(120deg, #ff4d36 0%, #ff7a00 52%, #f59e0b 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+
+@keyframes rp-auth-pane-in {
+  0% {
+    opacity: 0;
+    transform: translate3d(0, 12px, 0) scale(0.985);
+  }
+  100% {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+}
+
+.rp-auth-tab-pane {
+  animation: rp-auth-pane-in 320ms cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+@keyframes rp-perk-slide {
+  0% {
+    opacity: 0;
+    transform: translate3d(-10px, 6px, 0) scale(0.94);
+  }
+  100% {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+}
+
+.rp-auth-perk {
+  animation: rp-perk-slide 420ms cubic-bezier(0.16, 1, 0.3, 1) both;
+  animation-delay: calc(var(--rp-i, 0) * 75ms + 160ms);
+}
+
+@keyframes rp-check-pop {
+  0% {
+    opacity: 0;
+    transform: scale(0.3) rotate(-25deg);
+  }
+  65% {
+    opacity: 1;
+    transform: scale(1.25) rotate(8deg);
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1) rotate(0deg);
+  }
+}
+
+.rp-pop-check {
+  animation: rp-check-pop 320ms cubic-bezier(0.34, 1.56, 0.64, 1) both;
+}
+
+/* Botón táctil elástico para acciones clave */
+.rp-tactile-btn {
+  transition:
+    transform 190ms cubic-bezier(0.34, 1.56, 0.64, 1),
+    box-shadow 200ms ease,
+    background-color 180ms ease,
+    border-color 180ms ease,
+    color 180ms ease;
+}
+
+.rp-tactile-btn:hover {
+  transform: translateY(-2px);
+}
+
+.rp-tactile-btn:active {
+  transform: translateY(1px) scale(0.96);
+}
+
+/* Sutil halo naranja en inputs de AuthModal al enfocar */
+.rp-auth-input {
+  transition:
+    border-color 180ms ease,
+    box-shadow 220ms cubic-bezier(0.16, 1, 0.3, 1),
+    transform 180ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.rp-auth-input:focus {
+  border-color: #ff5a1f;
+  box-shadow: 0 0 0 3.5px rgba(255, 90, 31, 0.16);
+  transform: translateY(-1px);
+}
+
+/* Brillo de alerta en bloque #crear-cuenta */
+@keyframes rp-highlight-pulse {
+  0% {
+    box-shadow: 0 0 0 0 rgba(255, 90, 31, 0.45);
+    transform: scale(1);
+  }
+  45% {
+    box-shadow: 0 0 0 10px rgba(255, 90, 31, 0);
+    transform: scale(1.015);
+  }
+  100% {
+    box-shadow: 0 0 0 0 rgba(255, 90, 31, 0);
+    transform: scale(1);
+  }
+}
+
+.rp-create-highlight {
+  animation: rp-highlight-pulse 750ms cubic-bezier(0.16, 1, 0.3, 1) 2;
+}
+

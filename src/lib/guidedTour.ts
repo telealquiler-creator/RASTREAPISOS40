@@ -32,7 +32,9 @@ export type TourId =
   | 'chats'
   | 'tramites'
   | 'estadisticas'
-  | 'tickets';
+  | 'tickets'
+  | 'expedientes'
+  | 'documentos';
 
 export interface TourPrices {
   singleListing: number;
@@ -149,6 +151,8 @@ export const FULL_TOUR_ORDER: readonly TourId[] = [
   'agenda',
   'chats',
   'tramites',
+  'documentos',
+  'expedientes',
   'estadisticas',
   'tickets',
   'tienda',
@@ -199,6 +203,8 @@ export function getFullTourOrderForRole(role: TourRoleContext): readonly TourId[
         'agenda',
         'chats',
         'tramites',
+        'documentos',
+        'expedientes',
         'estadisticas',
         'tickets',
         'mis-anuncios',
@@ -278,9 +284,21 @@ const BASE_TOUR_DEFINITIONS: Record<TourId, TourDefinition> = {
   },
   'que-me-dira': {
     id: 'que-me-dira',
-    label: 'Juego ¿QUÉ ME DIRÁ? (RAS)',
+    label: 'Juego ¿QUÉ ME DIRÁ? (RAS y 2 Jugadores)',
     shortLabel: '¿Qué me dirá?',
-    description: 'Predicciones con RAS por tipo de inmueble y Captación, apuesta rápida, duelo ciego 60 s, Histórico de 100 anuncios y Excel/PDF.',
+    description: 'Paso a paso completo: apuestas RAS, 11 tipos, modo 2 Jugadores ciego, humor inmobiliario en estadísticas, histórico 100 y Excel/PDF.',
+  },
+  expedientes: {
+    id: 'expedientes',
+    label: 'Expedientes y archivo documental',
+    shortLabel: 'Expedientes',
+    description: 'Cómo crear expedientes dentro de Mi cuenta → Contratos, subir escrituras/nóminas/notas simples, buscar y usar el visor.',
+  },
+  documentos: {
+    id: 'documentos',
+    label: 'Generador de Contratos y Documentos',
+    shortLabel: 'Documentos',
+    description: 'Recorrido paso a paso por las 12 plantillas legales 2026/27, formulario guiado, vista A4, PDF, checklists y glosario.',
   },
   agenda: {
     id: 'agenda',
@@ -449,6 +467,8 @@ export function resolveContextualTourId(
       return 'chats';
     case 'tramites':
       return 'tramites';
+    case 'contratos':
+      return 'documentos';
     case 'estadisticas':
       return 'estadisticas';
     case 'tickets':
@@ -3671,6 +3691,46 @@ export function getGuidedTourStepsForId(
             autoPlayMs: 4500,
           },
           {
+            id: 'qmd-tour-resolver',
+            tourId: 'que-me-dira',
+            badge: 'Paso 5',
+            title: 'Resolver la apuesta con la respuesta real del propietario',
+            summary:
+              'Cuando te responda por WhatsApp, llamada o chat del portal, entra en «Mis apuestas» y marca qué dijo realmente en cada pregunta.',
+            howTo: 'Pulsa SÍ, NO o Nula para cada respuesta real. El sistema liquida al instante los RAS ganados o perdidos y actualiza tu racha.',
+            bullets: [
+              'Si aciertas, multiplicas tu apuesta según la dificultad (x1, x2 o x3).',
+              'Si el anuncio se retira sin respuesta, márcala como «Nula» y recuperas el 100%.',
+            ],
+            targetSelector: 'main',
+            ensureView: 'que-me-dira',
+            openMobileFilters: false,
+            ensureCartOpen: false,
+            scrollAlign: 'start',
+            preferPlacement: 'bottom-bar',
+            autoPlayMs: 4400,
+          },
+          {
+            id: 'qmd-tour-duelo-2j',
+            tourId: 'que-me-dira',
+            badge: '¡Nuevo!',
+            title: 'Modo 2 Jugadores: compite con tu compañer@',
+            summary:
+              'Abre la pestaña «2 Jugadores» para retar a tu pareja, amig@ o compañer@ de piso apostando sobre el mismo anuncio.',
+            howTo: 'Pon vuestros nombres, activa «Ocultar rival (modo ciego)» si no queréis espiaros, marcad vuestras predicciones y pulsad «Resolver duelo y ver ganador».',
+            bullets: [
+              'Incluye marcador acumulado de victorias, empates y balance neto de RAS.',
+              'Guarda automáticamente el historial de duelos en tu navegador.',
+            ],
+            targetSelector: '[data-testid="qmd-tab-duelo"]',
+            ensureView: 'que-me-dira',
+            openMobileFilters: false,
+            ensureCartOpen: false,
+            scrollAlign: 'center',
+            preferPlacement: 'bottom-bar',
+            autoPlayMs: 4600,
+          },
+          {
             id: 'qmd-tour-opciones',
             tourId: 'que-me-dira',
             badge: 'Pro',
@@ -3693,7 +3753,7 @@ export function getGuidedTourStepsForId(
           {
             id: 'qmd-tour-historico',
             tourId: 'que-me-dira',
-            badge: 'Nuevo',
+            badge: 'Histórico',
             title: 'Pestaña Histórico (registro de 100 anuncios)',
             summary:
               'Centraliza automáticamente tus partidas resueltas y añade registros manuales hasta 100 anuncios con panel superior de estadísticas en tiempo real.',
@@ -3713,11 +3773,11 @@ export function getGuidedTourStepsForId(
           {
             id: 'qmd-tour-estadisticas',
             tourId: 'que-me-dira',
-            badge: 'v2',
-            title: 'Estadísticas, embudo comercial y reto semanal',
+            badge: 'Humor',
+            title: 'Estadísticas, humor inmobiliario y reto semanal',
             summary:
-              'Cruza tu puntería con el resultado real de cada contacto (Sin respuesta, Conversación abierta o Visita/Captación) y consulta el Reto semanal.',
-            howTo: 'Pulsa «Estadísticas y Descargas» para ver zonas fuertes, mejor canal, notas clave y alertas de «Visto sin respuesta».',
+              'Cruza tu puntería con el resultado real de cada contacto e incluye una tarjeta de chistes inmobiliarios que cambian según tu racha.',
+            howTo: 'Pulsa «Estadísticas y Descargas» para leer zonas fuertes, mejor canal y cambiar el chiste con «Otro chiste» o saltar al duelo.',
             bullets: [
               'Mide tu promedio de RAS por anuncio y el ROI real de tu tiempo.',
               'Incluye el seguimiento de los últimos 7 días y objetivo del equipo.',
@@ -3733,7 +3793,7 @@ export function getGuidedTourStepsForId(
           {
             id: 'qmd-tour-descargas',
             tourId: 'que-me-dira',
-            badge: '',
+            badge: 'Exportar',
             title: 'Plantilla v2 descargable en Excel (.xlsx) y PDF',
             summary:
               'Llévate las fichas completas (Tabla A Alquiler, Tabla B Venta, Tabla C Captación, Histórico 100 y Reglamento) con fórmulas y formato condicional.',
@@ -4224,6 +4284,252 @@ export function getGuidedTourStepsForId(
           },
         ],
         'Soporte'
+      );
+
+    case 'documentos':
+      return renumberBadges(
+        [
+          {
+            id: 'docs-tour-inicio',
+            tourId: 'documentos',
+            badge: 'Paso 1',
+            title: 'Entra en Contratos dentro de Mi cuenta',
+            summary:
+              'Desde «Mi cuenta → Contratos» tienes el generador legal actualizado a 2026/27, checklists por operación, tus expedientes con visor y el glosario completo.',
+            howTo: 'Usa las pestañas superiores para moverte entre Generador, Expedientes, Listas de documentos y Glosario.',
+            bullets: [
+              'Todos los documentos se generan al instante sin salir de la web.',
+              'Funciona tanto para particulares como para agencias y propietarios.',
+            ],
+            targetSelector: '[data-testid="contratos-view"]',
+            ensureView: 'contratos',
+            openMobileFilters: false,
+            ensureCartOpen: false,
+            scrollAlign: 'start',
+            preferPlacement: 'bottom-bar',
+            autoPlayMs: 4200,
+          },
+          {
+            id: 'docs-tour-plantillas',
+            tourId: 'documentos',
+            badge: 'Paso 2',
+            title: 'Elige entre 12 plantillas legales 2026/27',
+            summary:
+              'Incluye contrato de alquiler de vivienda habitual (LAU + Ley 12/2023 + IRAV), habitación, temporada, notas de encargo de venta/alquiler, hoja de visita, reconocimiento de honorarios, devolución de llaves y solicitudes de documentos.',
+            howTo: 'Haz clic en la plantilla que necesites en el catálogo lateral para cargar su formulario específico.',
+            bullets: [
+              'Cada modelo incorpora cláusulas actualizadas de fianza, gastos e IRAV.',
+              'Puedes cambiar de plantilla en cualquier momento sin perder tus expedientes.',
+            ],
+            targetSelector: '[data-testid="contratos-tab-generador"]',
+            ensureView: 'contratos',
+            openMobileFilters: false,
+            ensureCartOpen: false,
+            scrollAlign: 'center',
+            preferPlacement: 'bottom-bar',
+            autoPlayMs: 4500,
+          },
+          {
+            id: 'docs-tour-formulario',
+            tourId: 'documentos',
+            badge: 'Paso 3',
+            title: 'Rellena el formulario guiado campo a campo',
+            summary:
+              'Introduce datos de propietario, inquilino o comprador, dirección, referencia catastral, renta, fianza, duración y cláusulas opcionales.',
+            howTo: 'Completa los campos del panel izquierdo o usa los datos de ejemplo para probar cómo queda el contrato antes de personalizarlo.',
+            bullets: [
+              'En la hoja de devolución de llaves calcula automáticamente la fianza neta a devolver.',
+              'Sin tecnicismos complicados: cada campo explica qué dato poner.',
+            ],
+            targetSelector: '[data-testid="contracts-generator-tab"]',
+            ensureView: 'contratos',
+            openMobileFilters: false,
+            ensureCartOpen: false,
+            scrollAlign: 'start',
+            preferPlacement: 'bottom-bar',
+            autoPlayMs: 4400,
+          },
+          {
+            id: 'docs-tour-vista-a4',
+            tourId: 'documentos',
+            badge: 'Paso 4',
+            title: 'Vista previa A4 en vivo mientras escribes',
+            summary:
+              'A medida que rellenas el formulario, el documento legal completo se actualiza al segundo en formato folio A4 listo para firmar.',
+            howTo: 'Revisa los datos, bloques de firmas y cláusulas finales directamente en el folio derecho.',
+            bullets: [
+              'Diseño limpio y profesional para imprimir o enviar por correo.',
+              'Botón directo para imprimir o guardar como PDF.',
+            ],
+            targetSelector: '[data-testid="contract-a4-preview"]',
+            ensureView: 'contratos',
+            openMobileFilters: false,
+            ensureCartOpen: false,
+            scrollAlign: 'center',
+            preferPlacement: 'bottom-bar',
+            autoPlayMs: 4200,
+          },
+          {
+            id: 'docs-tour-guardar-exp',
+            tourId: 'documentos',
+            badge: 'Paso 5',
+            title: 'Guarda el documento directo en tu expediente',
+            summary:
+              'Una vez listo el contrato o la hoja de visita, archívalo con un clic dentro del expediente del inmueble o cliente.',
+            howTo: 'Pulsa «Guardar en expediente» para que quede catalogado junto a escrituras, notas simples o nóminas.',
+            bullets: [
+              'También puedes descargar o imprimir una copia en PDF al momento.',
+            ],
+            targetSelector: '[data-testid="contract-save-expediente-btn"]',
+            ensureView: 'contratos',
+            openMobileFilters: false,
+            ensureCartOpen: false,
+            scrollAlign: 'center',
+            preferPlacement: 'bottom-bar',
+            autoPlayMs: 4200,
+          },
+          {
+            id: 'docs-tour-checklists',
+            tourId: 'documentos',
+            badge: 'Paso 6',
+            title: 'Listas de documentos (Checklists por operación)',
+            summary:
+              'Comprueba qué papeles pedir o preparar para venta, compra, alquiler de vivienda, habitación o solicitud de hipoteca.',
+            howTo: 'Abre la pestaña «Checklists», marca cada documento conseguido y visualiza el porcentaje de avance al instante.',
+            bullets: [
+              'Evita olvidar nota simple, certificado energético, cédula o últimas nóminas.',
+            ],
+            targetSelector: '[data-testid="contratos-tab-checklists"]',
+            ensureView: 'contratos',
+            openMobileFilters: false,
+            ensureCartOpen: false,
+            scrollAlign: 'center',
+            preferPlacement: 'bottom-bar',
+            autoPlayMs: 4200,
+          },
+          {
+            id: 'docs-tour-glosario',
+            tourId: 'documentos',
+            badge: 'Paso 7',
+            title: 'Glosario inmobiliario completo con buscador',
+            summary:
+              'Consulta qué es una nota simple, arras penitenciales, ITP, plusvalía, cédula, IBI, IRAV, contrato de mandato o escritura pública.',
+            howTo: 'Pulsa «Glosario» y escribe cualquier término para leer su definición clara y qué documentación suele exigir.',
+            bullets: [
+              'Ideal para aprender rápido o explicárselo a un propietario o inquilino.',
+            ],
+            targetSelector: '[data-testid="contratos-tab-glosario"]',
+            ensureView: 'contratos',
+            openMobileFilters: false,
+            ensureCartOpen: false,
+            scrollAlign: 'center',
+            preferPlacement: 'bottom-bar',
+            autoPlayMs: 4100,
+          },
+        ],
+        'Documentos y Contratos'
+      );
+
+    case 'expedientes':
+      return renumberBadges(
+        [
+          {
+            id: 'exp-tour-pestana',
+            tourId: 'expedientes',
+            badge: 'Paso 1',
+            title: 'Abre la sección Expedientes dentro de Mi cuenta',
+            summary:
+              'En «Mi cuenta → Contratos → Expedientes» guardas toda la documentación inmobiliaria ordenada por inmueble, operación o cliente.',
+            howTo: 'Haz clic en la pestaña «Expedientes» para abrir tu bóveda documental privada.',
+            bullets: [
+              'Almacenamiento local privado en tu navegador (IndexedDB): rápido y sin subir tus archivos públicos.',
+            ],
+            targetSelector: '[data-testid="contratos-tab-expedientes"]',
+            ensureView: 'contratos',
+            openMobileFilters: false,
+            ensureCartOpen: false,
+            scrollAlign: 'center',
+            preferPlacement: 'bottom-bar',
+            autoPlayMs: 4200,
+          },
+          {
+            id: 'exp-tour-crear',
+            tourId: 'expedientes',
+            badge: 'Paso 2',
+            title: 'Crea y nombra un nuevo expediente',
+            summary:
+              'Organiza cada operación con su propio nombre (por ejemplo: «Piso Calle Colón 14 · Venta» o «Alquiler Ruzafa 2027»).',
+            howTo: 'Pulsa «Nuevo expediente», escribe el título, elige el tipo de operación y añade una nota opcional si quieres.',
+            bullets: [
+              'Puedes crear tantos expedientes como operaciones estés gestionando.',
+            ],
+            targetSelector: '[data-testid="new-expediente-btn"]',
+            ensureView: 'contratos',
+            openMobileFilters: false,
+            ensureCartOpen: false,
+            scrollAlign: 'center',
+            preferPlacement: 'bottom-bar',
+            autoPlayMs: 4200,
+          },
+          {
+            id: 'exp-tour-subir',
+            tourId: 'expedientes',
+            badge: 'Paso 3',
+            title: 'Adjunta escrituras, notas simples, recibos y nóminas',
+            summary:
+              'Sube PDFs, imágenes o documentos de texto directamente desde tu ordenador o móvil al expediente seleccionado.',
+            howTo: 'Selecciona un expediente y arrastra tus archivos o pulsa el botón de adjuntar documentos.',
+            bullets: [
+              'El sistema detecta automáticamente la categoría por el nombre del archivo (Escritura, Nota Simple, IBI, Nómina, Contrato, DNI, etc.).',
+            ],
+            targetSelector: '[data-testid="expediente-file-input"]',
+            ensureView: 'contratos',
+            openMobileFilters: false,
+            ensureCartOpen: false,
+            scrollAlign: 'center',
+            preferPlacement: 'bottom-bar',
+            autoPlayMs: 4500,
+          },
+          {
+            id: 'exp-tour-buscar',
+            tourId: 'expedientes',
+            badge: 'Paso 4',
+            title: 'Catalogación automática y buscador instantáneo',
+            summary:
+              'Encuentra cualquier recibo, nómina o escritura al instante escribiendo el nombre, tipo o categoría en el buscador.',
+            howTo: 'Usa el cuadro de búsqueda superior y los filtros de categoría para ir directo al documento que necesitas.',
+            bullets: [
+              'Perfecto cuando gestionas varios expedientes con decenas de papeles.',
+            ],
+            targetSelector: '[data-testid="vault-search-input"]',
+            ensureView: 'contratos',
+            openMobileFilters: false,
+            ensureCartOpen: false,
+            scrollAlign: 'center',
+            preferPlacement: 'bottom-bar',
+            autoPlayMs: 4200,
+          },
+          {
+            id: 'exp-tour-visor',
+            tourId: 'expedientes',
+            badge: 'Paso 5',
+            title: 'Abre documentos con el visor sencillo integrado',
+            summary:
+              'Visualiza PDFs, fotos, contratos generados y archivos de texto directamente dentro de RastreaPisos sin necesidad de descargarlos cada vez.',
+            howTo: 'Haz clic sobre cualquier documento de la lista para abrir el visor integrado, ampliarlo, descargarlo o eliminarlo.',
+            bullets: [
+              'Compatible con los contratos creados desde el Generador y archivos externos subidos por ti.',
+            ],
+            targetSelector: '[data-testid="contracts-expedientes-tab"]',
+            ensureView: 'contratos',
+            openMobileFilters: false,
+            ensureCartOpen: false,
+            scrollAlign: 'start',
+            preferPlacement: 'bottom-bar',
+            autoPlayMs: 4400,
+          },
+        ],
+        'Expedientes'
       );
   }
 }

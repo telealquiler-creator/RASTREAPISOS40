@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { Bookmark, Bell, RotateCcw, Search, Sparkles, X } from 'lucide-react';
 import type { FilterState, SavedFilterNearby } from '../types';
 import { buildDefaultAlertName } from '../lib/alerts';
+import { extractFirstName } from '../lib/whatsappTemplates';
 import { FilterSidebar, type FilterFacetCounts } from './FilterSidebar';
 
 interface OnboardingSnapshot {
@@ -46,6 +47,7 @@ interface PremiumFiltersOnboardingModalProps {
   onChangeNearbyRadius?: (radiusKm: number) => void;
   onClearNearby?: () => void;
   userEmail: string;
+  userDisplayName?: string;
   alertsAvailable: boolean;
   onSaveAndApply: (payload: {
     filters: FilterState;
@@ -92,6 +94,7 @@ export function PremiumFiltersOnboardingModal({
   onChangeNearbyRadius,
   onClearNearby,
   userEmail,
+  userDisplayName = '',
   alertsAvailable,
   onSaveAndApply,
   onSkip,
@@ -155,25 +158,57 @@ export function PremiumFiltersOnboardingModal({
     });
   };
 
+  const rawFirst = extractFirstName(userDisplayName);
+  const firstName =
+    rawFirst && !rawFirst.includes('@')
+      ? rawFirst.charAt(0).toUpperCase() + rawFirst.slice(1)
+      : '';
+
   return (
     <div
       data-testid="premium-filters-onboarding-modal"
       role="dialog"
       aria-modal="true"
       aria-labelledby="premium-onboarding-title"
-      className="fixed inset-0 z-[140] flex items-center justify-center bg-[#06143d]/65 p-3 backdrop-blur-[2px] sm:p-5"
+      className="rp-auth-backdrop fixed inset-0 z-[140] flex items-center justify-center bg-[#06143d]/65 p-3 backdrop-blur-[4px] sm:p-5"
     >
-      <div className="flex max-h-[92vh] w-full max-w-2xl flex-col overflow-hidden rounded-2xl border border-[#dce3ec] bg-white shadow-2xl">
+      <div className="rp-auth-pop flex max-h-[92vh] w-full max-w-2xl flex-col overflow-hidden rounded-2xl border border-[#dce3ec] bg-white shadow-2xl">
+        <div
+          aria-hidden="true"
+          className="rp-auth-energy-bar h-1.5 w-full shrink-0"
+        />
         {/* Top bar */}
-        <div className="flex items-start justify-between gap-3 border-b border-[#e2e8f0] bg-[#0f2342] px-5 py-3.5 text-white">
+        <div className="flex items-start justify-between gap-3 border-b border-[#e2e8f0] bg-[#0f2342] px-5 py-4 text-white">
           <div className="min-w-0">
             <p className="inline-flex items-center gap-1.5 text-[11px] font-extrabold tracking-wide text-[#fde047] uppercase">
               <Sparkles className="h-3.5 w-3.5" aria-hidden="true" />
               <span>Primera visita · Tus primeros filtros</span>
             </p>
+            <p
+              data-testid="premium-onboarding-welcome"
+              className="mt-1.5 font-display text-xl font-extrabold tracking-tight text-white sm:text-2xl"
+            >
+              {firstName ? (
+                <>
+                  ¡Bienvenid@{' '}
+                  <span className="relative inline-block px-0.5">
+                    <span className="rp-pum-word">{firstName}</span>
+                    <span
+                      aria-hidden="true"
+                      className="rp-underline-draw absolute -bottom-0.5 left-0 h-[3px] w-full rounded-full bg-gradient-to-r from-[#ff4d36] via-[#ff7a00] to-[#fbbf24]"
+                    />
+                  </span>
+                  !
+                </>
+              ) : (
+                <>
+                  ¡<span className="rp-pum-word">Bienvenid@</span>!
+                </>
+              )}
+            </p>
             <h2
               id="premium-onboarding-title"
-              className="mt-0.5 font-display text-lg font-extrabold sm:text-xl"
+              className="mt-0.5 font-display text-base font-bold text-[#e2e8f0] sm:text-lg"
             >
               Configura y guarda tus primeros filtros
             </h2>
@@ -187,7 +222,7 @@ export function PremiumFiltersOnboardingModal({
             type="button"
             aria-label="Cerrar asistente de filtros"
             onClick={() => onSkip(snapshotRef.current)}
-            className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg text-[#cbd5e1] hover:bg-white/10 hover:text-white"
+            className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg text-[#cbd5e1] transition-all duration-200 hover:rotate-90 hover:bg-white/15 hover:text-white"
           >
             <X className="h-5 w-5" aria-hidden="true" />
           </button>
@@ -322,7 +357,7 @@ export function PremiumFiltersOnboardingModal({
                 type="button"
                 data-testid="onboarding-create-alert-btn"
                 onClick={() => handleSave(true)}
-                className="inline-flex h-9 items-center gap-1.5 rounded-lg bg-[#ff4d36] px-4 text-xs font-extrabold text-white hover:bg-[#e63e28]"
+                className="rp-cta-shine rp-tactile-btn inline-flex h-9 items-center gap-1.5 rounded-lg bg-gradient-to-r from-[#ff4d36] to-[#ff7a00] px-4 text-xs font-extrabold text-white shadow-[0_6px_16px_-6px_rgba(255,90,31,0.65)]"
               >
                 <Bell className="h-3.5 w-3.5" aria-hidden="true" />
                 <span>Guardar y crear alerta</span>
@@ -332,10 +367,10 @@ export function PremiumFiltersOnboardingModal({
               type="button"
               data-testid="onboarding-save-filters-btn"
               onClick={() => handleSave(false)}
-              className={`inline-flex h-9 items-center gap-1.5 rounded-lg px-4 text-xs font-extrabold transition-colors ${
+              className={`rp-tactile-btn inline-flex h-9 items-center gap-1.5 rounded-lg px-4 text-xs font-extrabold ${
                 matchCount === 0 && alertsAvailable
                   ? 'border border-[#0f2342] bg-white text-[#0f2342] hover:bg-[#f1f5f9]'
-                  : 'bg-[#ff4d36] text-white hover:bg-[#e63e28]'
+                  : 'rp-cta-shine bg-gradient-to-r from-[#ff4d36] to-[#ff7a00] text-white shadow-[0_6px_16px_-6px_rgba(255,90,31,0.65)]'
               }`}
             >
               <Search className="h-3.5 w-3.5" aria-hidden="true" />

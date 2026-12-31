@@ -9,12 +9,14 @@ import {
   Trophy,
   X,
 } from 'lucide-react';
+import { extractFirstName } from '../lib/whatsappTemplates';
 
 interface QueMeDiraIntroModalProps {
   open: boolean;
   mode: 'rules' | 'promo';
   availableRas: number;
   planLabel: string;
+  userDisplayName?: string;
   onConfirmActivate: () => void;
   onClose: () => void;
   onNeverShowAgain: () => void;
@@ -26,6 +28,7 @@ export function QueMeDiraIntroModal({
   mode,
   availableRas,
   planLabel,
+  userDisplayName = '',
   onConfirmActivate,
   onClose,
   onNeverShowAgain,
@@ -42,9 +45,15 @@ export function QueMeDiraIntroModal({
 
   if (!open) return null;
 
+  const rawFirst = extractFirstName(userDisplayName);
+  const firstName =
+    rawFirst && !rawFirst.includes('@')
+      ? rawFirst.charAt(0).toUpperCase() + rawFirst.slice(1)
+      : '';
+
   return (
     <div
-      className="fixed inset-0 z-[120] flex items-center justify-center bg-[#06143d]/60 p-4 backdrop-blur-[2px]"
+      className="rp-auth-backdrop fixed inset-0 z-[120] flex items-center justify-center bg-[#06143d]/60 p-4 backdrop-blur-[3px]"
       role="dialog"
       aria-modal="true"
       aria-labelledby="qmd-intro-title"
@@ -53,31 +62,53 @@ export function QueMeDiraIntroModal({
         if (e.target === e.currentTarget) onClose();
       }}
     >
-      <div className="relative max-h-[90vh] w-full max-w-lg overflow-y-auto rounded-2xl border border-[#fde68a] bg-white shadow-2xl">
+      <div className="rp-auth-pop relative max-h-[90vh] w-full max-w-lg overflow-hidden overflow-y-auto rounded-2xl border border-[#fde68a] bg-white shadow-2xl">
+        <div
+          aria-hidden="true"
+          className="rp-auth-energy-bar sticky top-0 z-20 h-1.5 w-full"
+        />
         {/* Top banner */}
-        <div className="relative bg-gradient-to-br from-[#fffbeb] via-[#fef3c7] to-[#fde68a]/60 px-6 pt-6 pb-5">
+        <div className="relative bg-gradient-to-br from-[#fffbeb] via-[#fef3c7] to-[#fde68a]/60 px-6 pt-6 pb-5 text-center">
           <button
             type="button"
             onClick={onClose}
             aria-label="Cerrar ventana"
-            className="absolute top-3.5 right-3.5 flex h-8 w-8 items-center justify-center rounded-full border border-amber-300/80 bg-white/90 text-[#78350f] transition-colors hover:bg-white"
+            className="absolute top-3.5 right-3.5 flex h-8 w-8 items-center justify-center rounded-full border border-amber-300/80 bg-white/90 text-[#78350f] transition-all duration-200 hover:rotate-90 hover:border-[#ff5a1f] hover:bg-white hover:text-[#ff5a1f]"
           >
             <X className="h-4 w-4" aria-hidden="true" />
           </button>
 
-          <div className="mb-2 inline-flex items-center gap-1.5 rounded-full bg-[#d97706] px-2.5 py-0.5 text-[10.5px] font-extrabold tracking-wide text-white uppercase">
+          <div className="mb-2.5 inline-flex items-center gap-1.5 rounded-full bg-[#d97706] px-2.5 py-0.5 text-[10.5px] font-extrabold tracking-wide text-white uppercase">
             <Trophy className="h-3 w-3" aria-hidden="true" />
             <span>Juego ¿QUÉ ME DIRÁ?</span>
           </div>
 
+          {firstName && (
+            <p
+              data-testid="qmd-intro-firstname"
+              className="mb-1 font-display text-lg font-extrabold tracking-tight text-[#06143d]"
+            >
+              <span className="relative inline-block px-0.5">
+                <span className="rp-pum-word">{firstName}</span>
+                <span
+                  aria-hidden="true"
+                  className="rp-underline-draw absolute -bottom-0.5 left-0 h-[3px] w-full rounded-full bg-gradient-to-r from-[#ff4d36] via-[#ff7a00] to-[#fbbf24]"
+                />
+              </span>
+              ,
+            </p>
+          )}
+
           <h2
             id="qmd-intro-title"
-            className="pr-8 font-display text-2xl font-extrabold tracking-tight text-[#06143d]"
+            className="font-display text-2xl font-extrabold tracking-tight text-[#06143d]"
           >
-            ¿Quieres hacerlo más divertido?
+            {firstName ? '¿quieres divertirte?' : '¿Quieres divertirte?'}
           </h2>
-          <p className="mt-1.5 text-sm leading-relaxed text-[#78350f]">
-            Mientras buscas piso, habitación, garaje o local, intenta{' '}
+          <p className="mt-2 text-sm leading-relaxed text-[#78350f]">
+            Hemos pensado en ti para que contactar con los propietarios no te resulte
+            tan monótono y aburrido. Mientras buscas piso, habitación, garaje o local,
+            intenta{' '}
             <strong className="font-extrabold text-[#06143d]">
               predecir qué te responderá cada propietario
             </strong>{' '}
@@ -158,6 +189,17 @@ export function QueMeDiraIntroModal({
                   en esa pregunta.
                 </span>
               </li>
+              <li className="flex items-start gap-2.5">
+                <Trophy
+                  className="mt-0.5 h-4 w-4 shrink-0 text-[#ff5a1f]"
+                  aria-hidden="true"
+                />
+                <span>
+                  <strong className="text-[#06143d]">¡Nuevo! Modo 2 Jugadores y chistes:</strong>{' '}
+                  compite con un compañer@ para ver quién acierta más y disfruta de
+                  humor inmobiliario dinámico en las estadísticas.
+                </span>
+              </li>
             </ul>
           </div>
 
@@ -205,7 +247,7 @@ export function QueMeDiraIntroModal({
               type="button"
               data-testid="qmd-confirm-activate-btn"
               onClick={onConfirmActivate}
-              className="inline-flex h-9 items-center gap-1.5 rounded-xl bg-[#ff4d36] px-4 text-xs font-extrabold text-white shadow-xs transition-colors hover:bg-[#e63e28]"
+              className="rp-cta-shine rp-tactile-btn inline-flex h-9 items-center gap-1.5 rounded-xl bg-gradient-to-r from-[#ff4d36] to-[#ff7a00] px-4 text-xs font-extrabold text-white shadow-[0_6px_16px_-6px_rgba(255,90,31,0.65)]"
             >
               <Sparkles className="h-3.5 w-3.5" aria-hidden="true" />
               <span>¡Sí, activar juego!</span>

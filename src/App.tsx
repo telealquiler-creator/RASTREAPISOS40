@@ -7256,6 +7256,7 @@ export default function App() {
           <HomeLandingView
             totalListingsCount={unifiedCatalogListings.length}
             privateOnlyCount={privateOnlyCount}
+            listings={unifiedCatalogListings}
             includeProfessionals={includeProfessionals}
             onToggleIncludeProfessionals={setIncludeProfessionals}
             onNavigate={(view) => {
@@ -7835,6 +7836,7 @@ export default function App() {
               rasSummary={rasSummary}
               isAdmin={effectiveIsAdmin}
               adminEmail={user?.email || 'Admin'}
+              userDisplayName={accountData?.profile.displayName || user?.displayName || ''}
               defaultCategory={accountData?.profile.role === 'captador' ? 'captador' : undefined}
               onSetEnabled={handleSetQmdEnabled}
               onSaveDefaultTemplate={handleSaveQmdDefaultTemplate}
@@ -9670,6 +9672,7 @@ export default function App() {
         mode={qmdIntroModal.mode}
         availableRas={rasSummary.availableRas}
         planLabel={rasSummary.planLabel}
+        userDisplayName={accountData?.profile.displayName || user?.displayName || ''}
         onConfirmActivate={handleConfirmQmdActivate}
         onClose={() => setQmdIntroModal((prev) => ({ ...prev, open: false }))}
         onNeverShowAgain={handleNeverShowQmdPromo}
@@ -9825,6 +9828,7 @@ export default function App() {
         onChangeNearbyRadius={handleChangeNearbyRadius}
         onClearNearby={handleClearNearby}
         userEmail={user?.email || accountData?.profile.email || ''}
+        userDisplayName={accountData?.profile.displayName || user?.displayName || ''}
         alertsAvailable={canUseAlerts}
         onSaveAndApply={handlePremiumOnboardingSave}
         onSkip={handlePremiumOnboardingSkip}
